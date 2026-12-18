@@ -36,7 +36,7 @@ ReInjectEditor::ReInjectEditor (ReInjectAudioProcessor& p)
     addToggle ("freeze",  "FREEZE",    ui::kViolet, 724, 9, 70, 24);
     addToggle ("runaway", "RUNAWAY",   ui::kAmber,  800, 9, 78, 24);
 
-    panicButton.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff8a1d32));
+    panicButton.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff7c1d2c));
     panicButton.setColour (juce::TextButton::textColourOffId, juce::Colours::white);
     panicButton.setBounds (884, 9, 82, 24);
     panicButton.setTooltip ("Smoothly fade and clear all delay & spectral buffers");
@@ -74,11 +74,11 @@ ReInjectEditor::ReInjectEditor (ReInjectAudioProcessor& p)
     root.addAndMakeVisible (visualizer);
 
     // ------------------------------------------------ MIDDLE LEFT: CHARACTER & SPECTRAL
-    addKnob ("drift",    "Drift",      ui::kViolet, 18 + 66 * 0, 282, 62, 74);
-    addKnob ("duck",     "Duck",       ui::kViolet, 18 + 66 * 1, 282, 62, 74);
-    addKnob ("pitchmix", "Pitch Mix",  ui::kAmber,  18 + 66 * 2, 282, 62, 74);
-    addKnob ("resroot",  "Reso Root",  ui::kYellow, 18 + 66 * 3, 282, 62, 74);
-    addKnob ("resdec",   "Reso Decay", ui::kYellow, 18 + 66 * 4, 282, 62, 74);
+    addKnob ("drift",    "Drift",      ui::kViolet,  18 + 66 * 0, 282, 62, 74);
+    addKnob ("duck",     "Duck",       ui::kViolet,  18 + 66 * 1, 282, 62, 74);
+    addKnob ("pitchmix", "Pitch Mix",  ui::kAmber,   18 + 66 * 2, 282, 62, 74);
+    addKnob ("resroot",  "Reso Root",  ui::kEmerald, 18 + 66 * 3, 282, 62, 74);
+    addKnob ("resdec",   "Reso Decay", ui::kEmerald, 18 + 66 * 4, 282, 62, 74);
 
     addCombo ("ftype", "Filter Type", 356, 280, 96);
     addCombo ("chord", "Reso Chord",  356, 326, 96);
@@ -88,9 +88,9 @@ ReInjectEditor::ReInjectEditor (ReInjectAudioProcessor& p)
     addKnob ("holdlo", "Hold Lo",   ui::kViolet, 18 + 66 * 2, 384, 62, 74);
     addKnob ("holdhi", "Hold Hi",   ui::kViolet, 18 + 66 * 3, 384, 62, 74);
 
-    addToggle ("quant", "Snap Notes", ui::kYellow, 356, 382, 96, 24);
+    addToggle ("quant", "Snap Notes", ui::kEmerald, 356, 382, 96, 24);
     rootNoteLabel.setFont (juce::FontOptions (11.5f, juce::Font::bold));
-    rootNoteLabel.setColour (juce::Label::textColourId, ui::kYellow);
+    rootNoteLabel.setColour (juce::Label::textColourId, ui::kEmerald);
     rootNoteLabel.setJustificationType (juce::Justification::centred);
     rootNoteLabel.setBounds (356, 412, 96, 22);
     root.addAndMakeVisible (rootNoteLabel);
@@ -184,12 +184,12 @@ ReInjectEditor::ReInjectEditor (ReInjectAudioProcessor& p)
     sequencerView.setBounds (506, 594, 456, 86);
     root.addAndMakeVisible (sequencerView);
 
-    // ------------------------------------------------ BACKGROUND PAINT
+    // ------------------------------------------------ BACKGROUND PAINT WITH IRIDESCENT HALO CARDS
     root.onPaint = [this] (juce::Graphics& g)
     {
         g.fillAll (ui::kBg);
 
-        g.setColour (ui::kTeal);
+        g.setColour (ui::kText);
         g.setFont (juce::FontOptions (20.0f, juce::Font::bold));
         g.drawText ("REENJECT V3", 14, 7, 152, 28, juce::Justification::centredLeft);
 
@@ -197,14 +197,14 @@ ReInjectEditor::ReInjectEditor (ReInjectAudioProcessor& p)
         g.setFont (juce::FontOptions (10.5f));
         g.drawText ("FDN  ·  HILBERT SSB  ·  SPECTRAL", 168, 9, 228, 24, juce::Justification::centredLeft);
 
-        drawCard (g, { 10,  46, 300, 200 }, "IO & CLOCK");
-        drawCard (g, { 318, 46, 200, 200 }, "MORPH XY");
-        drawCard (g, { 526, 46, 444, 200 }, "ENGINE SCOPE");
-        drawCard (g, { 10,  254, 450, 232 }, "CHARACTER & SPECTRAL");
-        drawCard (g, { 468, 254, 502, 232 }, "");
-        drawCard (g, { 10,  494, 292, 196 }, "LFO");
-        drawCard (g, { 310, 494, 180, 196 }, "RANDOM WALK");
-        drawCard (g, { 498, 494, 472, 196 }, "STEP SEQUENCER");
+        ui::drawHaloCard (g, { 10,  46, 300, 200 }, "IO & CLOCK", 0.55f);
+        ui::drawHaloCard (g, { 318, 46, 200, 200 }, "MORPH XY", 1.00f);
+        ui::drawHaloCard (g, { 526, 46, 444, 200 }, "ENGINE SCOPE", 0.90f);
+        ui::drawHaloCard (g, { 10,  254, 450, 232 }, "CHARACTER & SPECTRAL", 0.55f);
+        ui::drawHaloCard (g, { 468, 254, 502, 232 }, "", 0.95f);
+        ui::drawHaloCard (g, { 10,  494, 292, 196 }, "LFO", 0.55f);
+        ui::drawHaloCard (g, { 310, 494, 180, 196 }, "RANDOM WALK", 0.55f);
+        ui::drawHaloCard (g, { 498, 494, 472, 196 }, "STEP SEQUENCER", 0.80f);
     };
 
     setResizable (true, true);
@@ -228,17 +228,7 @@ void ReInjectEditor::resized()
 
 void ReInjectEditor::drawCard (juce::Graphics& g, juce::Rectangle<int> r, const juce::String& title)
 {
-    g.setColour (ui::kCard);
-    g.fillRoundedRectangle (r.toFloat(), 8.0f);
-    g.setColour (ui::kBorder);
-    g.drawRoundedRectangle (r.toFloat().reduced (0.5f), 8.0f, 1.0f);
-
-    if (title.isNotEmpty())
-    {
-        g.setColour (ui::kMuted);
-        g.setFont (juce::FontOptions (10.5f, juce::Font::bold));
-        g.drawText (title, r.getX() + 10, r.getY() + 4, r.getWidth() - 20, 14, juce::Justification::centredLeft);
-    }
+    ui::drawHaloCard (g, r, title, 0.75f);
 }
 
 void ReInjectEditor::addKnob (const juce::String& id, const juce::String& text, juce::Colour colour,
