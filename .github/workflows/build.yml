@@ -1,0 +1,40 @@
+name: Build Reenject V3 (macOS)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Configurer
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Compiler
+        run: cmake --build build --config Release --parallel 4
+
+      - name: Signer (ad hoc) et zipper
+        run: |
+          mkdir -p dist
+          VST3=$(find build -name "Reenject V3.vst3" -type d | head -n 1)
+          AU=$(find build -name "Reenject V3.component" -type d | head -n 1)
+          APP=$(find build -name "Reenject V3.app" -type d | head -n 1)
+          echo "VST3: $VST3"
+          echo "AU:   $AU"
+          echo "APP:  $APP"
+          codesign --force --deep -s - "$VST3"
+          codesign --force --deep -s - "$AU"
+          codesign --force --deep -s - "$APP"
+          ditto -c -k --keepParent "$VST3" dist/ReenjectV3-VST3.zip
+          ditto -c -k --keepParent "$AU" dist/ReenjectV3-AU.zip
+          ditto -c -k --keepParent "$APP" dist/ReenjectV3-Standalone.zip
+
+      - name: Publier les fichiers
+        uses: actions/upload-artifact@v4
+        with:
+          name: ReenjectV3-macOS
+          path: dist/*.zip
